@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mira Launcher</title>
+<meta name="description" content="A free, open-source Android home screen for people who loved Nova Launcher.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 6 96 96'%3E%3Crect x='6' y='6' width='96' height='96' rx='24' fill='%231B2340'/%3E%3Cpath fill='%23FFB27A' d='M54.1 33.1 29 79 74.9 53.9z'/%3E%3Ccircle cx='64.5' cy='43.5' r='11.5' fill='%23FFE3C7'/%3E%3C/svg%3E">
+<script>
+// Follows the system, unless the visitor picked the other one.
+try { const t = localStorage.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch {}
+</script>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#F1F4FC, #0F1428); --card: light-dark(#FFFFFF, #1B2340);
+  --text: light-dark(#1B2340, #E9ECF8); --soft: light-dark(#55607F, #A3ADCB); --line: light-dark(#D3DAEC, #2D375C);
+  --button: light-dark(#1B2340, #FFB27A); --on-button: light-dark(#FFE3C7, #1B2340); --link: light-dark(#944A0E, #FFB27A);
+}
+[data-theme=light] { color-scheme: light }
+[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; margin: 0 }
+body { min-height: 100svh; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 system-ui, sans-serif }
+a { color: var(--link); text-underline-offset: .2em }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px }
+#theme { position: fixed; z-index: 9; top: 1rem; right: 1rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer }
+#theme:hover { background: var(--line) }
+#theme svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.button { display: inline-block; padding: .8rem 1.6rem; border-radius: 1rem; background: var(--button); color: var(--on-button); font-weight: 650; text-decoration: none }
+body { display: grid; grid-template-rows: 1fr auto; text-align: center; padding: 1.5rem }
+main { align-self: center; justify-self: center; max-width: 34rem; padding-block: 3rem }
+.star { width: 11rem; height: 11rem; animation: fade 9s ease-in-out infinite }
+@keyframes fade { 50% { opacity: .12 } }
+@media (prefers-reduced-motion: reduce) { .star { animation: none } }
+.star path { fill: light-dark(#E08A3C, #FFB27A) }
+.star circle { fill: light-dark(#E08A3C, #FFE3C7) }
+h1 { font-size: clamp(2.5rem, 9vw, 4rem); line-height: 1.1; letter-spacing: -.02em; font-weight: 700 }
+.tag { margin: .6rem 0 2rem; font-size: 1.25rem; color: var(--soft) }
+.what { margin-bottom: 2rem; text-wrap: balance }
+.note, footer { margin-top: 1.25rem; font-size: .9375rem; color: var(--soft) }
+footer a { margin-inline: .75rem }
+</style>
+</head>
+<body>
+<button id="theme" type="button"></button>
+<main>
+  <svg class="star" viewBox="22 24 60 60" aria-hidden="true"><path fill-opacity=".35" d="M54.1 33.1 29 79 74.9 53.9A14.7 14.7 0 0 0 54.1 33.1z"/><path fill-opacity=".7" d="M56.2 35.2 40 68 72.8 51.8A11.8 11.8 0 0 0 56.2 35.2z"/><circle cx="64.5" cy="43.5" r="11.5"/></svg>
+  <h1>Mira Launcher</h1>
+  <p class="tag">A star that fades and comes back.</p>
+  <p class="what">A free, open-source Android home screen for people who loved Nova Launcher. Bring your Nova backup and carry on.</p>
+  <a class="button" href="https://github.com/Mira-Home/MiraLauncher/releases">Download from GitHub</a>
+  <p class="note">Mira is pre-alpha: expect bugs, and keep your current launcher installed.</p>
+</main>
+<footer><a href="https://github.com/Mira-Home/MiraLauncher">GitHub</a><a href="https://github.com/Mira-Home/MiraLauncher/issues">Report a bug</a></footer>
+<script>
+const root = document.documentElement, button = document.getElementById('theme'), system = matchMedia('(prefers-color-scheme: dark)')
+const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
+function show() {
+  button.setAttribute('aria-label', dark() ? 'Switch to light mode' : 'Switch to dark mode')
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (dark() ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>') + '</svg>'
+}
+button.onclick = () => {
+  const next = dark() ? 'light' : 'dark'
+  // Back to what the system has: go on following it.
+  if ((next === 'dark') === system.matches) delete root.dataset.theme; else root.dataset.theme = next
+  try { if (root.dataset.theme) localStorage.theme = next; else localStorage.removeItem('theme') } catch {}
+  show()
+}
+system.addEventListener('change', show); show()
+
+</script>
+</body>
+</html>
